@@ -1,7 +1,7 @@
 <?php
 /**
  * Layout "Hệ thống phòng khám": tiêu đề + mô tả, hàng chi nhánh (tên + nút Chỉ đường), slider ảnh lớn (1 ảnh / lần,
- * mỗi ảnh có tiêu đề + chú thích riêng), dải ảnh nhỏ để chọn ảnh. Hiển thị: template-parts/landing/clinics.php.
+ * mỗi ảnh có tiêu đề + chú thích riêng), dải ảnh nhỏ để chọn ảnh (bật/tắt: field "thumbs"). Hiển thị: template-parts/landing/clinics.php.
  * Nền thanh tiêu đề ảnh (H3) chỉnh được: nhóm "Nền tiêu đề ảnh (H3)" (h3_bg_*, cùng bộ chọn với Nền section, có gradient).
  *
  * @package themeranghammatsg
@@ -47,6 +47,18 @@ function rhm_landing_layout_clinics_fields( string $prefix ): array {
 					rhm_landing_field( $item, 'title', __( 'Tiêu đề ảnh', 'themeranghammatsg' ), 'text', array( 'wrapper' => array( 'width' => 70 ), 'placeholder' => 'Tổng thể mặt tiền' ) ),
 					rhm_landing_rich_field( $item, 'text', __( 'Chú thích', 'themeranghammatsg' ), array( 'wrapper' => array( 'width' => 70 ) ) ),
 				),
+			)
+		),
+		// Dải ảnh nhỏ dưới slider: mặc định bật (section cũ chưa có field → template coi là bật).
+		rhm_landing_field(
+			$prefix,
+			'thumbs',
+			__( 'Hiện dải ảnh nhỏ', 'themeranghammatsg' ),
+			'true_false',
+			array(
+				'ui'            => 1,
+				'default_value' => 1,
+				'instructions'  => __( 'Dải ảnh nhỏ dưới slider (bấm ô nào slider chuyển tới ảnh đó). Chỉ hiện khi có từ 2 ảnh. Tắt: chỉ còn slider + nút trái/phải, mobile vuốt ngang.', 'themeranghammatsg' ),
 			)
 		),
 		// Nền thanh tiêu đề ảnh (H3, mặc định xanh đậm "deep" + chữ trắng): áp dụng cho mọi ảnh của section.

@@ -454,6 +454,7 @@ final class RHM_Demo_Landing {
 					array_keys( self::clinic_slides() ),
 					self::clinic_slides()
 				),
+				'thumbs'        => 1,
 			),
 			array(
 				'acf_fc_layout' => 'doctors',

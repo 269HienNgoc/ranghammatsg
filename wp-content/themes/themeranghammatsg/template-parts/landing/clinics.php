@@ -1,7 +1,8 @@
 <?php
 /**
  * Landing – Hệ thống phòng khám: tiêu đề + mô tả canh giữa → hàng chi nhánh (tên + nút "Chỉ đường") → slider ảnh lớn
- * (1 ảnh rộng hết khung / lần, mỗi ảnh có tiêu đề + chú thích riêng ngay dưới) → dải ảnh nhỏ: bấm ô nào thì slider chuyển tới ảnh đó.
+ * (1 ảnh rộng hết khung / lần, mỗi ảnh có tiêu đề + chú thích riêng ngay dưới) → dải ảnh nhỏ (tùy chọn, field "thumbs"):
+ * bấm ô nào thì slider chuyển tới ảnh đó.
  * Field: inc/landing/layouts/clinics.php. Thiếu tiêu đề section hoặc không có ảnh hợp lệ (ảnh + tiêu đề) → không hiện.
  *
  * Hiệu năng / truy cập:
@@ -50,6 +51,9 @@ $rhm_head_id = $rhm_id . '-title';
 $rhm_track   = $rhm_id . '-track';
 $rhm_count   = count( $rhm_items );
 $rhm_multi   = $rhm_count > 1;
+// Dải ảnh nhỏ: công tắc "Hiện dải ảnh nhỏ" (thumbs), section cũ chưa có field → bật. Tắt → không có
+// [data-rhm-showcase-thumbs] nên carousel.js không nạp _showcase.js; nút ‹ › (_tiles.js) vẫn hoạt động.
+$rhm_thumbs = $rhm_multi && ( ! isset( $rhm_data['thumbs'] ) || $rhm_data['thumbs'] );
 if ( $rhm_multi ) {
 	rhm_landing_enqueue_module( 'carousel' );
 }
@@ -137,7 +141,7 @@ $rhm_arrow = 'pointer-events-auto flex size-10 cursor-pointer items-center justi
 			<?php endif; ?>
 		</div>
 
-		<?php if ( $rhm_multi ) : ?>
+		<?php if ( $rhm_thumbs ) : ?>
 			<div class="mt-2 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain p-1 lg:mt-2.5" data-rhm-showcase-thumbs>
 				<?php foreach ( $rhm_items as $rhm_index => [ $rhm_image, $rhm_name ] ) : ?>
 					<button type="button" class="relative block aspect-video w-[40%] shrink-0 cursor-pointer snap-start overflow-hidden rounded-md bg-soft opacity-70 ring-primary transition-opacity hover:opacity-100 aria-[current=true]:opacity-100 aria-[current=true]:ring-3 sm:w-[calc((100%-2.25rem)/4)] lg:w-[calc((100%-3.75rem)/6)]" aria-controls="<?php echo esc_attr( $rhm_track ); ?>"<?php echo $rhm_index ? '' : ' aria-current="true"'; ?>>
