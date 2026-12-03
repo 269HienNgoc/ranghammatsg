@@ -43,6 +43,7 @@ require_once RHM_THEME_DIR . '/inc/booking-popup.php';
 require_once RHM_THEME_DIR . '/inc/landing/landing.php';
 require_once RHM_THEME_DIR . '/inc/floating-cta.php';
 require_once RHM_THEME_DIR . '/inc/svg-upload.php';
+require_once RHM_THEME_DIR . '/inc/attachment-slug.php';
 require_once RHM_THEME_DIR . '/inc/disable-comments.php';
 require_once RHM_THEME_DIR . '/inc/customize-list.php';
 require_once RHM_THEME_DIR . '/inc/customizer.php';
