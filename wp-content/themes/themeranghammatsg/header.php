@@ -41,7 +41,7 @@ $rhm_current_url = get_pagenum_link( max( 1, (int) get_query_var( 'paged' ) ), f
 <a class="skip-link screen-reader-text" href="#main"><?php esc_html_e( 'Chuyển đến nội dung', 'themeranghammatsg' ); ?></a>
 
 <header class="site-header" id="site-header">
-	<div class="header-bar site-container flex items-center gap-2.5 py-3 xs:gap-3 lg:min-h-[113px] lg:gap-3 lg:py-3 xl:gap-6">
+	<div class="header-bar site-container lg:max-w-[90rem] flex items-center gap-2.5 py-3 xs:gap-3 lg:min-h-[113px] lg:gap-3 lg:py-3 xl:gap-6">
 		<div class="site-branding order-1 min-w-0 flex-1 lg:flex-initial<?php echo has_custom_logo() ? ' has-logo' : ''; ?>">
 			<?php if ( has_custom_logo() ) : ?>
 				<?php rhm_custom_logo(); ?>
@@ -104,7 +104,7 @@ $rhm_current_url = get_pagenum_link( max( 1, (int) get_query_var( 'paged' ) ), f
 			<?php get_search_form( array( 'rhm_variant' => 'drawer' ) ); ?>
 		</div>
 
-		<div class="drawer-body lg:mx-auto lg:w-full lg:max-w-site lg:px-4">
+		<div class="drawer-body lg:mx-auto lg:w-full lg:max-w-[90rem] lg:px-4">
 			<?php
 			wp_nav_menu(
 				array(

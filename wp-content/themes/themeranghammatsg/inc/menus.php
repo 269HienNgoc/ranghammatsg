@@ -29,19 +29,47 @@ function rhm_menu_item_icon_name( WP_Post $item ): string {
 	return '';
 }
 
+/** Mục menu cấp 1 có từ ngần này từ trở lên → desktop chia chữ 2 dòng (menu vừa 1 hàng khi nhiều mục có mũi tên). */
+const RHM_MENU_WRAP_WORDS = 4;
+
+/**
+ * Chữ mục menu cấp 1 dài (≥ RHM_MENU_WRAP_WORDS từ): tách 2 nửa → desktop 2 dòng (CSS .menu-text--2l trong header.css),
+ * mobile vẫn 1 dòng (2 span inline cách nhau 1 khoảng trắng). Tiêu đề chứa HTML → giữ nguyên.
+ *
+ * @return string HTML 2 nửa đã escape, hoặc '' khi không tách.
+ */
+function rhm_menu_item_split_title( string $title ): string {
+	if ( $title !== wp_strip_all_tags( $title ) ) {
+		return '';
+	}
+	$words = preg_split( '/\s+/u', trim( html_entity_decode( $title, ENT_QUOTES, 'UTF-8' ) ), -1, PREG_SPLIT_NO_EMPTY );
+	if ( count( $words ) < RHM_MENU_WRAP_WORDS ) {
+		return '';
+	}
+	$half = (int) ceil( count( $words ) / 2 );
+
+	return '<span>' . esc_html( implode( ' ', array_slice( $words, 0, $half ) ) ) . '</span> <span>' . esc_html( implode( ' ', array_slice( $words, $half ) ) ) . '</span>';
+}
+
 /**
  * Chèn SVG trước tiêu đề mục menu có icon (chỉ menu primary). Desktop và mobile hiển thị giống nhau.
+ * Mục cấp 1 chữ dài → bọc .menu-text--2l (xem rhm_menu_item_split_title()).
  */
-function rhm_menu_item_icon( string $title, WP_Post $item, stdClass $args ): string {
+function rhm_menu_item_icon( string $title, WP_Post $item, stdClass $args, int $depth = 0 ): string {
 	if ( 'primary' !== ( $args->theme_location ?? '' ) ) {
 		return $title;
 	}
 
-	$name = rhm_menu_item_icon_name( $item );
+	$name  = rhm_menu_item_icon_name( $item );
+	$split = 0 === $depth ? rhm_menu_item_split_title( $title ) : '';
+	$text  = $split ? '<span class="menu-text menu-text--2l">' . $split . '</span>' : '<span class="menu-text">' . $title . '</span>';
 
-	return $name ? rhm_icon_svg( 'menu', $name, 'menu-icon' ) . '<span class="menu-text">' . $title . '</span>' : $title;
+	if ( $name ) {
+		return rhm_icon_svg( 'menu', $name, 'menu-icon' ) . $text;
+	}
+	return $split ? $text : $title;
 }
-add_filter( 'nav_menu_item_title', 'rhm_menu_item_icon', 10, 3 );
+add_filter( 'nav_menu_item_title', 'rhm_menu_item_icon', 10, 4 );
 
 /**
  * Ô chọn icon trong Giao diện → Menu (mỗi mục menu): lưới icon dạng radio, có ô "Không icon".

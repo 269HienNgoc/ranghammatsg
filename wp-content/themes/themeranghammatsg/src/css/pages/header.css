@@ -117,8 +117,29 @@
 	 * Desktop (≥ 1024px): cấp 2 dropdown dưới mục cha, cấp 3 bay sang phải; mở khi hover/focus
 	 * hoặc khi bấm nút mũi tên (cảm ứng, bàn phím).
 	 * ===================================================================== */
+	/* Desktop: menu canh giữa, khoảng cách giữa các mục tối đa 16px (người dùng yêu cầu thu hẹp 2026-12-03; trước đó
+	 * justify-between giãn ra ~27px ở ≥ 1440). Khoảng cách co theo màn hình để menu vẫn vừa 1 hàng ở trường hợp xấu nhất:
+	 * 10 mục, MỌI mục có mũi tên (+18px/mục), mục cấp 1 ≥ 4 từ chia 2 dòng (.menu-text--2l, inc/menus.php).
+	 * flex-nowrap: thiếu chỗ thì các mục CO lại; mục thường nowrap không co được → chỉ mục ≥ 4 từ co, chữ xuống dòng giữa
+	 * 2 nửa; đủ chỗ (vd ít mục có mũi tên) → giữ 1 dòng. Khi bị co, ô mục có thể rộng hơn chữ → mũi tên cách chữ (chấp nhận).
+	 * Đo 2026-12-03 (tổng bề ngang các mục, chưa tính khoảng cách): 964px ở chữ 12px (lg), 1149px ở chữ 14px (xl).
+	 * gap = (bề ngang menu − tổng các mục) / 9 khoảng; bề ngang menu ≈ 100vw − 32px lề − ~15px thanh cuộn, chừa 9px.
+	 * → lg: (100vw − 1020px) / 9 (≈ 0 ở 1024, 16px từ 1164); xl: (100vw − 1205px) / 9 (≈ 8px ở 1280, 16px từ 1349).
+	 * Thêm mục menu / đổi tên dài hơn → đo lại tổng các mục và sửa 2 số 1020 / 1205. */
 	.main-nav {
-		@apply flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-1 xl:gap-x-3;
+		@apply flex flex-col lg:flex-row lg:flex-nowrap lg:items-stretch lg:justify-center;
+	}
+
+	@media (width >= 64rem) {
+		.main-nav {
+			column-gap: clamp(0px, calc((100vw - 1020px) / 9), 16px);
+		}
+	}
+
+	@media (width >= 80rem) {
+		.main-nav {
+			column-gap: clamp(0px, calc((100vw - 1205px) / 9), 16px);
+		}
 	}
 
 	.main-nav li {
@@ -136,6 +157,15 @@
 	.main-nav .current-menu-item > a,
 	.main-nav .current-menu-ancestor > a {
 		@apply text-primary;
+	}
+
+	/* Chữ dài (≥ 4 từ, 2 nửa): desktop CHỈ xuống dòng giữa 2 nửa khi thiếu chỗ (xem .main-nav); mobile 1 dòng. */
+	.main-nav .menu-text--2l {
+		@apply lg:text-left;
+	}
+
+	.main-nav .menu-text--2l > span {
+		@apply lg:whitespace-nowrap;
 	}
 
 	.main-nav .menu-icon {
@@ -269,6 +299,49 @@
 			display: none;
 		}
 
+		/* Mục cấp 1 canh lên TRÊN (người dùng yêu cầu 2026-12-03: mục 2 dòng canh giữa trông lệch): chữ mục 1 dòng thẳng
+		 * dòng đầu của mục 2 dòng; icon + mũi tên canh giữa DÒNG ĐẦU. --nav-lh = chiều cao 1 dòng chữ menu (chung mọi mục);
+		 * margin-top = (dòng − cỡ icon) / 2. Đổi cỡ chữ / icon menu thì sửa --nav-lh và các cỡ trong calc. */
+		.main-nav {
+			--nav-lh: 14px; /* chữ 12px */
+			--nav-icon: 14px;
+			--nav-home: 20px;
+		}
+
+		/* ul items-stretch: mọi li cao hết hàng → dropdown (top-full) luôn bắt đầu ở đáy hàng menu; nội dung li canh trên. */
+		.main-nav > li {
+			flex-wrap: nowrap; /* mục bị co: ô mũi tên không rớt xuống dưới chữ (menu con desktop là absolute) */
+			align-content: flex-start;
+			align-items: flex-start;
+		}
+
+		/* Chỉ cho ngắt ở khoảng trắng giữa 2 nửa (a có whitespace-nowrap). */
+		.main-nav .menu-text--2l {
+			white-space: normal;
+		}
+
+		.main-nav > li > a {
+			align-items: flex-start;
+		}
+
+		.main-nav > li > a,
+		.main-nav > li > a .menu-text--2l > span {
+			line-height: var(--nav-lh);
+		}
+
+		.main-nav > li > a > .menu-icon {
+			margin-top: calc((var(--nav-lh) - var(--nav-icon)) / 2);
+		}
+
+		.main-nav > li.menu-item-home > a > .menu-icon {
+			margin-top: calc((var(--nav-lh) - var(--nav-home)) / 2);
+		}
+
+		/* Ô mũi tên 24px nằm ngoài <a>: cộng đệm trên 8px (py-2) của link. */
+		.main-nav > li > .submenu-toggle {
+			margin-top: calc(8px + (var(--nav-lh) - 24px) / 2);
+		}
+
 		.main-nav li:hover > .sub-menu,
 		.main-nav li:focus-within > .sub-menu {
 			@apply block;
@@ -296,6 +369,14 @@
 
 		.main-nav > li:nth-last-child(-n + 2) .sub-menu .sub-menu {
 			@apply right-full left-auto border-r-[3px] border-l-0;
+		}
+	}
+
+	@media (width >= 80rem) {
+		.main-nav {
+			--nav-lh: 17px; /* chữ 14px */
+			--nav-icon: 20px;
+			--nav-home: 30px;
 		}
 	}
 
